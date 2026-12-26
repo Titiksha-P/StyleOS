@@ -1,0 +1,1 @@
+"use client"; import {Saved} from "../components"; export default function Page(){return <Saved/>}

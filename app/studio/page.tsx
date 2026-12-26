@@ -1,0 +1,1 @@
+"use client"; import {Studio} from "../components"; export default function Page(){return <Studio/>}

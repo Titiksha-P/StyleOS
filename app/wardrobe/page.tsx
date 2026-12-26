@@ -1,0 +1,1 @@
+"use client"; import {Wardrobe} from "../components"; export default function Page(){return <Wardrobe/>}

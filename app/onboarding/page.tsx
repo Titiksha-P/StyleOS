@@ -1,0 +1,1 @@
+"use client"; import {Onboarding} from "../components"; export default function Page(){return <main className="main"><Onboarding/></main>}
