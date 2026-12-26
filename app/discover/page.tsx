@@ -1,0 +1,1 @@
+"use client"; import {Discover} from "../components"; export default function Page(){return <Discover/>}
