@@ -1,49 +1,39 @@
 # StyleOS — Personal Wardrobe Intelligence
 
-StyleOS is a Next.js web application that helps a person style the wardrobe they actually own and plan for the full journey around an event.
+StyleOS is a journey-aware personal styling studio built with Next.js App Router.
 
-## Product experience
+## Implemented integrations
 
-### Mandatory setup
-1. A required full-length reference image, captured from head to toe in fitted, non-revealing everyday clothing. The image is sensitive personal data; production must offer explicit consent, private storage, retention controls and deletion. The prototype stores compressed images in browser local storage only and should not be used with real sensitive photos.
-2. Build a visual wardrobe by adding each existing clothing/accessory item individually with its own photo and descriptive metadata. At least one item is required before the app opens.
-3. Capture style language and fit preferences. The full-body image is only a rough visual reference, not a source of exact measurements, health inferences or body judgements.
+- **Live weather:** Open-Meteo geocoding + forecast API. No API key required. The style studio fetches destination conditions and uses apparent temperature and precipitation to influence outfit ranking.
+- **Google Maps routing:** Google Routes API server route at `POST /api/route`. Supports driving, transit, walking, cycling and two-wheeler modes. Requires a Google Maps Platform key with Routes API enabled and billing configured.
+- **Body proportion assistance:** MediaPipe Pose Landmarker runs in the browser through `@mediapipe/tasks-vision`. It checks full-body landmarks and calculates image-relative shoulder/hip proportions. The image is not sent to the StyleOS server by this component. These are not centimetre measurements or clothing-size predictions.
+- **Shopping discovery:** Google Shopping results through SerpApi at `GET /api/products?q=...`. Shows merchant listings, available prices, source links, ratings/reviews when supplied, and the lowest listed price. Requires a SerpApi key. It does not independently certify product quality, seller trustworthiness, inventory or checkout price.
 
-### Three styling spaces
-- **Wardrobe first:** multiple outfits generated from existing items.
-- **New look discovery:** designed for verified product catalogue / retailer feed connections. The UI avoids fabricated products, links, prices or stock.
-- **Considered edit:** keeps an existing look and proposes accessory categories that may elevate it.
+## Environment variables
 
-### Journey-aware planning
-The style studio asks for event type, dress code, expected weather, duration, travel mode, starting location and destination. Each recommendation includes the departure, event, return journey and practical essentials.
+Set these in Vercel Project → Settings → Environment Variables, then redeploy:
 
-The current route logic uses user-provided start and destination as context; it does not claim live route, traffic, weather or ETA data.
+| Variable | Required for | Notes |
+|---|---|---|
+| `GOOGLE_MAPS_API_KEY` | Live route calculation | Enable Routes API in Google Cloud; restrict the key to the Routes API and server-side use. Billing may apply. |
+| `SERPAPI_API_KEY` | Live retailer/product search | SerpApi account and usage limits/pricing apply. |
 
-## Run locally
-Requires Node.js 20+.
+Weather and browser-side pose landmarks do not need secrets. Never expose either server API key with a `NEXT_PUBLIC_` prefix.
+
+## Local development
+
+Node.js 20+:
+
 ```bash
 npm install
+cp .env.example .env.local
 npm run dev
 ```
-Open http://localhost:3000.
 
-## Deploy to Vercel
-Import `Titiksha-P/StyleOS` from GitHub, use the repository root and Next.js preset, then deploy.
+## Privacy and safety
 
-## Production requirements before accepting real photos
-This is a browser-only product prototype, not yet a production service for sensitive data. Before real users upload body or wardrobe photos:
-- add authentication and server-side authorization;
-- use private object storage with signed upload/read URLs;
-- add a database and row-level access controls;
-- do not keep body images in localStorage; implement explicit consent, user-controlled deletion and a short retention policy;
-- validate and downscale uploads server-side; strip EXIF; restrict file types and sizes;
-- encrypt transport and storage; avoid public image URLs and personal data in logs;
-- add privacy policy, data export/deletion and security tests.
+The full-body photo remains sensitive personal data. The current profile/wardrobe prototype still stores uploads in browser localStorage. Do not use this as a public production service for real body photos until authentication, private object storage, server-side authorization, deletion/export, retention policy, and secure database persistence have been implemented. MediaPipe pose processing is browser-side; no image is posted to the API routes.
 
-## Integrations not yet enabled
-- Verified product links and price comparisons require retailer or affiliate feeds / approved APIs.
-- Real weather and routing require trusted provider integrations and environment keys.
-- Image-derived body proportions require a tested pose/vision pipeline, consent and confidence reporting. This release does not pretend an image alone gives exact measurements.
+## Deploy
 
-## Architecture
-Next.js 14 App Router, React, TypeScript, localStorage demo profile/wardrobe, deterministic transparent styling rules in `lib/styling.ts`, responsive CSS.
+Import `Titiksha-P/StyleOS` into Vercel using the Next.js preset and repository root. Add the two server-side environment variables above, then redeploy. The `/api/integrations` endpoint reports whether required credentials are present.
